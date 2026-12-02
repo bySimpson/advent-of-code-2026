@@ -37,17 +37,37 @@ fn main() -> Result<()> {
     let parse_duration = parse_time.elapsed();
     let calc_time = Instant::now();
     let part1_time = Instant::now();
-    
+
     let (part_01, _) = waypoint_map.iter().fold((0, Waypoint::Red), |(dist, c_pos), &dest| {
         let travelled = c_pos.travel_to(&dest);
         (dist + travelled, dest)
     });
 
     let part1_duration = part1_time.elapsed();
+
+    let part2_time = Instant::now();
+
+    let mut c_pos = Waypoint::Red;
+    let mut part_02 = 0;
+    'outer: for _ in 0..=waypoint_map.len() {
+        'inner: for i in (1..=6).rev() {
+            let c_farthest_away = c_pos.get_waypoint_at_distance(i);
+            let pos = waypoint_map.iter().position(|&x| x == c_farthest_away);
+            if let Some(pos) = pos {
+                part_02 += i;
+                c_pos = c_farthest_away;
+                waypoint_map.remove(pos);
+                break 'inner;
+            }
+        }
+    }
+
+    let part2_duration = part2_time.elapsed();
     let calc_duration = calc_time.elapsed();
     let total_duration = total_time.elapsed();
 
     println!("Part 1 ({:?}): {}", part1_duration, part_01);
+    println!("Part 2 ({:?}): {}", part2_duration, part_02);
     println!("Perf - Total: {:?}, Parsing: {:?}, Calculation total: {:?}", total_duration, parse_duration, calc_duration);
 
     Ok(())

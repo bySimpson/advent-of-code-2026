@@ -21,6 +21,18 @@ impl Waypoint {
         }
     }
 
+    pub fn from_u32(n: u32) -> Waypoint {
+        match n {
+            0 => Waypoint::Red,
+            1 => Waypoint::Orange,
+            2 => Waypoint::Yellow,
+            3 => Waypoint::Green,
+            4 => Waypoint::Blue,
+            5 => Waypoint::Violet,
+            _ => panic!()
+        }
+    }
+
     pub fn travel_to(&self, dest: &Waypoint) -> u32 {
         let c_pos = *self as u32;
         let to_pos = *dest as u32;
@@ -34,5 +46,12 @@ impl Waypoint {
             distance = distance + to_pos - c_pos;
         }
         distance
+    }
+
+    pub fn get_waypoint_at_distance(&self, distance: u32) -> Waypoint {
+        if distance == 6 {
+            return self.clone();
+        }
+        Waypoint::from_u32((*self as u32 + distance) % 6)
     }
 }
