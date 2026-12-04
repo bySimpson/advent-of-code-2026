@@ -8,6 +8,7 @@ use anyhow::{Result};
 use std::string::String;
 use std::time::Instant;
 use crate::tile::Tile;
+use rayon::prelude::*;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
