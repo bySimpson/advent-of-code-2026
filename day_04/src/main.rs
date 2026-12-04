@@ -19,6 +19,37 @@ struct Args {
     debug: bool,
 }
 
+fn min_permut(c_row: &[BarcodeColor]) -> usize {
+    let len = c_row.len();
+
+    for perm in 1..=len {
+        let mut slots: Vec<BarcodeColor> = vec![BarcodeColor::Any; perm];
+        let mut ok = true;
+        for (i, c_field) in c_row.iter().enumerate() {
+            if c_field == &BarcodeColor::Any {
+                continue;
+            }
+            let r = i % perm;
+            if slots[r] == BarcodeColor::Any {
+                slots[r] = *c_field;
+            } else if slots[r] != *c_field {
+                ok = false;
+                break;
+            }
+        }
+        if ok {
+            return perm;
+        }
+    }
+    unreachable!()
+}
+
+fn fold_min_permut(input: &Vec<Vec<BarcodeColor>>) -> usize {
+    input.iter().fold(0, |acc, c_row| {
+        acc + min_permut(&c_row)
+    })
+}
+
 fn main() -> Result<()> {
     let total_time = Instant::now();
 
@@ -40,48 +71,18 @@ fn main() -> Result<()> {
     let calc_time = Instant::now();
     let part1_time = Instant::now();
 
-    let part_01 = input.iter().fold(0, |acc, c_row| {
-        println!("Working on {:?}", c_row);
-        let len = c_row.len();
-        let colors_used = c_row.iter().filter(|e| **e != BarcodeColor::Any).collect::<HashSet<&BarcodeColor>>();
-        if colors_used.len() <= 1 {
-            // single color used / only any. Solution always one
-            println!("First: {}", 1);
-            acc + 1
-        } else {
-            'outer: for i in colors_used.len()..=len {
-                let mut found = false;
-                colors_used.iter().permutations(i).for_each(|c| {
-                    println!("Found color: {:?}", c);
-                    let mut pattern = c.iter().cycle();
-                    let mut c_found = true;
-                    'inner: for c_color in c_row.iter() {
-                        let c_pattern_color = pattern.next().unwrap();
-                        if c_color != **c_pattern_color && *c_color != BarcodeColor::Any {
-                            c_found = false;
-                            break 'inner;
-                        }
-                    }
-                    if c_found {
-                        found = true;
-                        println!("HAHA");
-                    }
-                });
-                if found {
-                    println!("Middle: {}", i);
-                    return acc + i;
-                }
-            }
-            println!("End: {}", acc);
-            return acc;
-        }
-    });
+    let part_01 = fold_min_permut(&input);
 
     let part1_duration = part1_time.elapsed();
 
     let part2_time = Instant::now();
-    let mut part_02 = 0;
 
+    let mut combined = Vec::new();
+    for c_vec in input.iter() {
+        combined.extend(c_vec.clone());
+    }
+
+    let part_02 = min_permut(&combined);
 
 
 
